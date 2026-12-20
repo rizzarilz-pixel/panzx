@@ -3851,10 +3851,10 @@ def create_web_app() -> aiohttp.web.Application:
     app = aiohttp.web.Application()
 
     # Route mappings
-    app.router.add_get("/", serve_index)
+    app.router.add_get("/", serve_login)
     app.router.add_get("/login", serve_login)
     app.router.add_get("/dashboard", serve_dashboard)
-    app.router.add_get("/admin-panel", serve_admin)
+    app.router.add_get("/private-admin", serve_admin)
     app.router.add_get("/admin-panel/", serve_admin)
 
     # Static assets
