@@ -709,7 +709,7 @@ def _get_device_for_uid(uid: str, region: str = "BD") -> dict:
     if k in devs and isinstance(devs[k], dict) and devs[k].get("unique_device_id"):
         cip = str(devs[k].get("client_ip") or "")
         is_bd_or_asian_ip = cip.startswith(("103.", "27.", "202.", "110."))
-        if (not cip) or (reg in ("ME", "BR", "NA", "US", "SAC", "EUROPE", "CIS", "RU") and is_bd_or_asian_ip):
+        if (not cip) or (reg in ("ME", "BR", "NA", "US", "SAC", "SG", "CIS", "RU") and is_bd_or_asian_ip):
             devs[k]["client_ip"] = random.choice(reg_ips)
             try:
                 tmp = DEVICES_FILE + ".tmp"
@@ -1708,7 +1708,7 @@ async def process_account_uid_pass(uid: str, password: str, region_override: Opt
                                 "uid": str(uid),
                                 "password": password or str(acc.get("password")),
                                 "account_id": str(acc.get("account_id") or uid),
-                                "nickname": acc.get("name") or f"PANZX{str(uid)[-4:]}",
+                                "nickname": acc.get("name") or f"PANZX_{str(uid)[-4:]}",
                                 "region": (region_override or acc.get("region") or region).upper(),
                                 "level": int(acc.get("level", 2) or 2),
                                 "exp": int(acc.get("exp", 48) or 48),
@@ -1816,7 +1816,7 @@ async def process_account_uid_pass(uid: str, password: str, region_override: Opt
                     return v["data"]
                 return v if v is not None else d
 
-            nickname = _gf(4) or f"PANZX{str(uid)[-4:]}"
+            nickname = _gf(4) or f"PANZX_{str(uid)[-4:]}"
             level = int(_gf(6, 1) or 1)
             exp = int(_gf(7, 0) or 0)
             likes = int(_gf(8, 0) or 0)
@@ -1867,7 +1867,7 @@ async def run_account_worker(account_data: dict, auth_uid: str, region_override:
 
     bot_state.register_account(
         uid=uid_str,
-        nickname=account_data.get("nickname", f"PANZX{uid_str[-4:]}"),
+        nickname=account_data.get("nickname", f"PANZX_{uid_str[-4:]}"),
         region=region,
         level=account_data.get("level", 1),
         exp=account_data.get("exp", 0),
@@ -2294,7 +2294,7 @@ async def create_four_accounts(region: str, clan_id: str, count: int = 4, passwo
                 "uid": uid_s,
                 "password": str(a["password"]),
                 "account_id": str(a.get("account_id") or uid_s),
-                "nickname": str(a.get("name") or a.get("nickname") or f"PANZX{uid_s[-4:]}"),
+                "nickname": str(a.get("name") or a.get("nickname") or f"PANZX_{uid_s[-4:]}"),
                 "region": region,
                 "level": int(a.get("level", 2) or 2),
                 "exp": int(a.get("exp", 48) or 48),
@@ -2327,7 +2327,7 @@ async def create_four_accounts(region: str, clan_id: str, count: int = 4, passwo
             acc_id_s = str(a.get("account_id") or uid_s)
             bot_state.register_account(
                 uid=acc_id_s,
-                nickname=str(a.get("name") or a.get("nickname") or f"PANZX{uid_s[-4:]}"),
+                nickname=str(a.get("name") or a.get("nickname") or f"PANZX_{uid_s[-4:]}"),
                 region=region,
                 level=int(a.get("level", 2) or 2),
                 exp=int(a.get("exp", 48) or 48),
@@ -2867,7 +2867,7 @@ async def api_teams(request):
             bots_live.append({
                 "uid": str(live.get("uid") or gid),
                 "auth_uid": auid,
-                "nickname": live.get("nickname") or a.get("nickname") or f"PANZX{auid[-4:]}",
+                "nickname": live.get("nickname") or a.get("nickname") or f"PANZX_{auid[-4:]}",
                 "status": st,
                 "is_paused": paused,
                 "active_matches": am,
@@ -3128,7 +3128,7 @@ async def api_squad_info(request):
             account_id = str(a.get("account_id", "")).strip()
             acc_info = bot_state.get_account(auth_uid) or bot_state.get_account(account_id)
             token = acc_info.get("token") or (token_cache.get(auth_uid) or {}).get("token") or a.get("jwt_token") or a.get("token") or ""
-            nickname = acc_info.get("nickname") or a.get("nickname") or f"PANZX{auth_uid[-4:]}"
+            nickname = acc_info.get("nickname") or a.get("nickname") or f"PANZX_{auth_uid[-4:]}"
             bots.append({
                 "nickname": nickname,
                 "account_id": account_id or auth_uid,
@@ -3854,7 +3854,6 @@ def create_web_app() -> aiohttp.web.Application:
     app.router.add_get("/", serve_login)
     app.router.add_get("/login", serve_login)
     app.router.add_get("/dashboard", serve_dashboard)
-    app.router.add_get("/index", serve_index)
     app.router.add_get("/admin-panel", serve_admin)
     app.router.add_get("/admin-panel/", serve_admin)
 
@@ -3969,7 +3968,7 @@ async def main():
                         "uid": uid,
                         "password": pwd,
                         "account_id": str(a.get("account_id") or uid),
-                        "nickname": str(a.get("nickname") or f"PANZX{uid[-4:]}"),
+                        "nickname": str(a.get("nickname") or f"PANZX_{uid[-4:]}"),
                         "region": reg,
                         "level": int(a.get("level", 2) or 2),
                         "exp": int(a.get("exp", 48) or 48),
