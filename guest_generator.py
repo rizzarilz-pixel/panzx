@@ -76,8 +76,8 @@ class Config:
 
 def canonical_region(region: str) -> str:
     reg = str(region or "BD").strip().upper()
-    if reg == "EU":
-        return "EUROPE"
+    if reg == "SG":
+        return "SG"
     return reg or "BD"
 
 
@@ -89,6 +89,7 @@ def registration_lang(region: str) -> str:
         "SAC": "es",
         "BR": "pt",
         "EUROPE": "de",
+        "SG": "EN",
     }.get(reg, Config.REGION_LANG.get(reg, "en"))
 
 
